@@ -1,0 +1,1 @@
+import{c as t,j as o,r as e}from"./styles-XFY1B3fr.js";import{I as s}from"./info-DMZiUdJb.js";import"./home-DBnvgmlo.js";import"./Footer-BZwqAsbF.js";const r=document.getElementById("root");if(!r)throw new Error("missing #root");t(r).render(o.jsx(e.StrictMode,{children:o.jsx(s,{kind:"compare"})}));
