@@ -1,79 +1,62 @@
-import { useRef, useState, type CSSProperties } from 'react';
-import { AntiWindow } from './AntiWindow';
+import { useRef, useState } from 'react';
+import { Logo } from './Icons';
+import { Phone } from './Phone';
 import { Sky, type SceneConfig } from './Sky';
-import { THEMES, themeBg } from '../lib/themes';
+import { Hero as FlowText } from './ui/wispr-flow-text-animation';
 import { wave } from '../lib/paint';
-
-export function Themes({ current, onPick }: { current: number; onPick: (i: number) => void }) {
-  return (
-    <section className="sect panel" id="themes" aria-labelledby="th-h">
-      <div className="th-grid">
-        <div>
-          <h2 id="th-h">Every space gets its own color.</h2>
-          <p className="sub">Twelve presets, one click each, or mix your own accent and sidebar gradient. The whole window takes the color, and a light sidebar switches to dark text by itself.</p>
-          <div className="swatches" role="group" aria-label="Theme presets">
-            {THEMES.map((t, i) => (
-              <button key={t.name} type="button" className="swb" aria-pressed={i === current} onClick={() => onPick(i)}
-                style={{ '--bg': themeBg(t), '--ac': t.accent } as CSSProperties}>
-                <span className="s"><i /></span>{t.name}
-              </button>
-            ))}
-          </div>
-          <p className="th-note">Pick one to recolor the preview, and the window at the top of the page.</p>
-        </div>
-        <div className="pv"><AntiWindow theme={THEMES[current]} /></div>
-      </div>
-    </section>
-  );
-}
-
-const DETAILS: [string, string][] = [
-  ['Warms up on hover', 'Hovering a tab opens a connection to its site. Pressing the mouse starts the load before the click completes.'],
-  ['Instant switching', 'Background tabs are hidden, not resized, so coming back to one is immediate.'],
-  ['Skeleton loaders', "A new page shows a placeholder in your theme's colors, then crossfades into the real thing."],
-  ['Frames that match', "Anti reads each page's background color and paints the card behind it, so edges never flash."],
-  ['Ready on the first frame', 'The command bar, switcher, settings and toasts are drawn ahead of time and wait off screen.'],
-  ['In step with your display', "The sidebar slides on your screen's own refresh, 60 or 120 times a second."],
-  ['Lazy tabs', 'A tab loads only when you open it, so a sidebar of 200 links costs nothing.'],
-  ['Quiet saves', 'Changes are written in the background and swapped in whole, so a crash never leaves half a file.'],
-];
-
-export function Details() {
-  return (
-    <section className="sect" id="details" aria-labelledby="det-h">
-      <h2 id="det-h">No white flashes.</h2>
-      <p className="sub">Anti starts loading before your click lands, keeps background tabs ready and never shows a blank page while one loads.</p>
-      <div className="det">{DETAILS.map(([t, d]) => <div key={t}><b>{t}</b><p>{d}</p></div>)}</div>
-    </section>
-  );
-}
+import { SITE } from '../site';
+import { Download, Install } from './Download';
+import { useRelease } from '../lib/release';
 
 const PRIVACY: [string, string][] = [
-  ['No account, no sync, no telemetry', "Nothing to sign in to. There's no analytics, crash reporting or update check in the code. Anti goes online for the pages you open, their icons, and a warm-up connection when you hover a tab."],
-  ['Passwords locked by your Keychain', 'Each saved login is encrypted on its own with a key held in the macOS Keychain. Copying one asks for Touch ID when your Mac has it, and the clipboard clears after 45 seconds.'],
-  ["Autofill a page can't fake", 'The "Anti Passwords" list is drawn by Anti above the page, opens only on your click or keypress, and fills only the exact site the login was saved for.'],
-  ['Profiles that stay apart', "Each profile has its own cookies, logins and storage. Imports read the other browser's files on your Mac, and passwords only if you tick them and approve the Keychain prompt."],
+  ['No account', "Nothing to sign up for. No analytics, crash reports or update checks."],
+  ['Ads and trackers blocked', "On from the start, using EasyList, EasyPrivacy and uBlock Origin's filters. Turn it off per site."],
+  ['Passwords in your Keychain', 'Each saved login is encrypted with a key macOS keeps for Anti. Copying one asks for Touch ID on Macs that have it.'],
+  ['Local files', 'Tabs, spaces, settings and passwords are files on your Mac. There is no Anti server.'],
 ];
 
 export function Privacy() {
   return (
-    <section className="sect panel" id="privacy" aria-labelledby="pri-h">
-      <h2 id="pri-h">Your browser, not a service.</h2>
-      <p className="sub">There's no Anti server to send anything to. Your tabs, spaces, settings and passwords live in files on your Mac.</p>
-      <div className="pri">{PRIVACY.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>
-      <p className="fine">Google is the default search engine. DuckDuckGo, Brave, Kagi, Startpage, Ecosia or Bing is one click away in Settings, or during first-run setup.</p>
+    <section className="sect" id="privacy" aria-labelledby="pri-h">
+      <div className="split-head">
+        <h2 id="pri-h">Private by default</h2>
+        <p className="sub">Anti only goes online for the pages you open.</p>
+      </div>
+      <dl className="facts">{PRIVACY.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
     </section>
   );
 }
 
-const OUT = ['Easel', 'Boosts', 'Notes', 'AI chat', 'Accounts', 'Sync', 'Telemetry'];
+const NOW = ['Sidebar with folders and Today', 'Spaces', 'Split view', 'Command bar', 'Import from Arc, Chrome, Brave, Edge and Safari', 'Passwords and autofill', 'Ad and tracker blocking', 'Profiles', 'Downloads'];
+const NEXT = ['Signed, notarized Mac app', 'Find in page', 'Zoom', 'History', 'Save passwords as you sign in'];
 
-export function LeftOut() {
+export function Roadmap() {
+  const rel = useRelease();
+  const next = rel?.notarized ? NEXT.filter((t) => !t.startsWith('Signed')) : NEXT;
   return (
-    <section className="sect center" id="left-out" aria-labelledby="out-h">
-      <h2 id="out-h">Left out on purpose.</h2>
-      <p className="sub">Anti keeps the parts of a sidebar browser you use every day and skips the rest.</p>
-      <div className="out" aria-label={`Not in Anti: ${OUT.join(', ')}`}>{OUT.map((o) => <span key={o} aria-hidden="true">{o}</span>)}</div>
+    <section className="sect panel" id="roadmap" aria-labelledby="rm-h">
+      <div className="split-head">
+        <h2 id="rm-h">Roadmap</h2>
+        <p className="sub">Anti is in beta. Version 1 adds a phone app and sync.</p>
+      </div>
+      <div className="rm">
+        <div className="rm-col">
+          <h3><span className="tag now">Now</span>Beta</h3>
+          <ul>{NOW.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <div className="rm-col">
+          <h3><span className="tag">Next</span>Before 1.0</h3>
+          <ul>{next.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <div className="rm-col rm-v1">
+          <div>
+            <h3><span className="tag v1">1.0</span>Mobile and sync</h3>
+            <p>A mobile app with the same sidebar, and sync between it and your Mac: spaces, pinned tabs, favorites and open tabs.</p>
+            <p className="fine">The phone is a sketch. The app isn't built yet.</p>
+          </div>
+          <Phone />
+        </div>
+      </div>
     </section>
   );
 }
@@ -87,55 +70,69 @@ function CopyLine({ cmd }: { cmd: string }) {
     if (el && sel) { const r = document.createRange(); r.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(r); }
     flash('Press ⌘C', 1800);
   };
-  const copy = () => {
-    try { navigator.clipboard.writeText(cmd).then(() => flash('Copied', 1400), pick); } catch { pick(); }
-  };
+  const copy = () => { try { navigator.clipboard.writeText(cmd).then(() => flash('Copied', 1400), pick); } catch { pick(); } };
   return <div className="code"><span ref={ref}>{cmd}</span><button className="copy" type="button" onClick={copy}>{label}</button></div>;
 }
 
+function FromSource() {
+  return (
+    <div className="steps">
+      <CopyLine cmd="npm install" />
+      <CopyLine cmd="npm start" />
+      <p className="fine">Run these in the project folder. The first launch walks you through importing from your current browser.</p>
+    </div>
+  );
+}
+
 export function GetAnti() {
+  const rel = useRelease();
+  if (rel) return (
+    <section className="sect panel" id="get" aria-labelledby="get-h">
+      <div className="get">
+        <div>
+          <h2 id="get-h">Download Anti</h2>
+          <p className="sub">One disk image for Apple Silicon and Intel Macs.</p>
+          <Download rel={rel} />
+          <details className="src">
+            <summary>Build it from source instead</summary>
+            <FromSource />
+          </details>
+        </div>
+        <Install rel={rel} />
+      </div>
+    </section>
+  );
   return (
     <section className="sect panel" id="get" aria-labelledby="get-h">
       <div className="get">
         <div>
-          <h2 id="get-h">Anti 0.1 runs from source.</h2>
-          <p className="sub">There's no signed Mac app yet. Until there is, you can run Anti from its source code on your Mac.</p>
-          <div className="req">
-            <div><b>System</b><span>macOS 11 Big Sur or later</span></div>
-            <div><b>Tools</b><span>Node.js and npm</span></div>
-            <div><b>Engine</b><span>Chromium, through Electron 35</span></div>
-            <div><b>License</b><span>MIT</span></div>
+          <h2 id="get-h">Get the beta</h2>
+          <p className="sub">There's no signed app yet, so the beta runs from source. You need {SITE.minMac} or later and Node.js.</p>
+          <div className="cta left">
+            {SITE.repo && <a className="btn dark" href={SITE.repo}>Source code</a>}
+            <a className="btn light" href="./docs/#/install">Install guide</a>
           </div>
         </div>
-        <div>
-          <div className="steps"><CopyLine cmd="npm install" /><CopyLine cmd="npm start" /></div>
-          <p className="fine">Run both in the project folder. The first launch opens a short setup: import, a theme for your first space, a search engine and the shortcuts worth knowing.</p>
-          <div className="notyet">
-            <b>Not in 0.1 yet</b>
-            <ul>{['Signed, notarized Mac app', 'Find in page and zoom', 'Saving passwords as you sign in', 'Downloads and history', 'Chrome extensions'].map((t) => <li key={t}>{t}</li>)}</ul>
-          </div>
-        </div>
+        <FromSource />
       </div>
     </section>
   );
 }
 
 const QUESTIONS: [string, string][] = [
-  ['Is this Arc?', "No. Anti is an independent, open-source browser that works the way Arc's sidebar does. It can import your Arc spaces, but it isn't made by or affiliated with The Browser Company."],
-  ['Does it have AI features?', "No. There's no assistant, no summaries and no chat."],
-  ['Does it sync between Macs?', "No. There's no account and no server. Everything stays in files on your Mac."],
-  ['What can I bring over from Arc?', "Spaces with their names, icons and colors, pinned folders and tabs, Today tabs, Favorites, profiles, bookmarks, passwords, and your homepage and search engine. Arc's symbol icons have no emoji equivalent, so those spaces get a plain star."],
-  ['How do I bring my Safari passwords?', "Safari doesn't let other apps read them. In Safari choose File › Export › Passwords…, then import the CSV in Anti's Settings › Import. Safari bookmarks need Full Disk Access, and Anti links straight to that setting."],
-  ['Can I use Chrome extensions?', 'Not in 0.1.'],
-  ['Windows or Linux?', 'Anti is built for macOS. Keychain encryption, Touch ID and browser import are Mac-only.'],
-  ['Where is my data?', "In your user's Application Support folder: one file for tabs, spaces and settings, an encrypted file for passwords, and a separate store for each profile's cookies."],
+  ['Is this Arc?', "No. Anti is independent and open source. It works like Arc's sidebar and can import your Arc spaces, but The Browser Company has nothing to do with it."],
+  ['Does it have AI features?', 'No.'],
+  ['Does it sync?', 'Not yet. Sync arrives in 1.0, along with the mobile app.'],
+  ['Can I use Chrome extensions?', 'Not yet.'],
+  ['Windows or Linux?', 'No. Anti is Mac only.'],
+  ['Where is my data?', "In Anti's folder in Application Support on your Mac. Passwords are in their own encrypted file."],
 ];
 
 export function Faq() {
   return (
     <section className="sect" id="faq" aria-labelledby="faq-h">
       <div className="faq">
-        <div><h2 id="faq-h">Questions.</h2></div>
+        <h2 id="faq-h">FAQ</h2>
         <div>{QUESTIONS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div>
     </section>
@@ -148,13 +145,20 @@ const footScene: SceneConfig = {
   hill: (W, H) => { const wv = wave(30, 170, 9); return (x) => H * 0.2 + Math.pow(Math.abs(x / W - 0.5) * 2, 2) * H * 0.12 + wv(x); },
 };
 
+// written for this site: a loose, spoken-sounding thought that runs along the curve in the footer
+const FLOW = "okay so here's the thing i keep coming back to… the good tools feel like somebody made them because they actually like you. no tricks, no little hooks tugging at your sleeve, nothing counting your minutes. it just does the job and gets out of the way so you can go outside, call your mom, finish the drawing, whatever. tech was supposed to be for people, right? not people for tech. like a library card, or a bike with the seat set just right, or a kitchen drawer that always has a pen in it. you open it, it remembers where you left off, it doesn't ask for anything back. and if it breaks you can look inside and fix it, or your friend can. small, kind, yours. that's the whole dream, honestly…";
+
 export function Footer() {
   return (
-    <Sky as="footer" scene={footScene} className="foot" over={<div className="legal">MIT licensed · Version 0.1 · Made for macOS</div>}>
+    <Sky as="footer" scene={footScene} className="foot" over={<div className="legal">MIT license · {SITE.version} · {SITE.minMac} and later</div>}>
+      <FlowText text={FLOW} editable={false} textColor="currentColor" strokeColor="transparent" textOpacity={0.45}
+        className="foot-flow pointer-events-none absolute inset-0 min-h-0 gap-0 bg-transparent px-0 py-0" />
+      <Logo className="foot-icon" />
       <div className="big">Anti</div>
-      <p>An open-source sidebar browser for Mac.</p>
       <nav aria-label="Footer">
-        {[['features', 'Features'], ['keyboard', 'Shortcuts'], ['themes', 'Themes'], ['privacy', 'Privacy'], ['get', 'Get Anti 0.1'], ['faq', 'Questions']].map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
+        {[['features', 'Features'], ['shortcuts', 'Shortcuts'], ['privacy', 'Privacy'], ['roadmap', 'Roadmap'], ['get', 'Get the beta'], ['faq', 'FAQ']].map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
+        <a href="./docs/">Docs</a>
+        {SITE.repo && <a href={SITE.repo}>Source</a>}
       </nav>
     </Sky>
   );

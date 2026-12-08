@@ -2,12 +2,11 @@
 import type { CSSProperties } from 'react';
 const s = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-export const Logo = () => (
-  <svg viewBox="0 0 26 26" aria-hidden="true">
-    <rect x="1.6" y="3.6" width="22.8" height="18.8" rx="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    <path d="M6.6 3.6h3.4v18.8H6.6a5 5 0 0 1-5-5V8.6a5 5 0 0 1 5-5z" fill="currentColor" />
-  </svg>
-);
+import iconUrl from '../assets/anti-icon.png';
+
+/** The Anti app icon (logo 5a); bundled, so both the site and the docs page resolve it. */
+export const ICON_URL = iconUrl;
+export const Logo = ({ className }: { className?: string }) => <img className={className} src={ICON_URL} alt="" width={128} height={128} />;
 export const Grid = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="6" height="6" rx="1.8" /><rect x="13" y="5" width="6" height="6" rx="1.8" /><rect x="5" y="13" width="6" height="6" rx="1.8" /><rect x="13" y="13" width="6" height="6" rx="1.8" /></svg>
 );

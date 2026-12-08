@@ -1,80 +1,70 @@
-import { useEffect, useState } from 'react';
-import { Sky, type SceneConfig } from './Sky';
-import { AntiWindow } from './AntiWindow';
-import { Command, Grid, Lock, Logo, PaletteIcon, Terminal } from './Icons';
-import { sstep, wave } from '../lib/paint';
-import type { Theme } from '../lib/themes';
+import { ICON_URL, Logo } from './Icons';
+import { shotUrl } from './Shot';
+import { MacbookScroll } from './ui/macbook-scroll';
+import { SITE } from '../site';
+import { Download } from './Download';
+import { useRelease } from '../lib/release';
+import { CloudShader } from './ui/cloud-shader';
+import { useThemeChange } from '../lib/hooks';
+import { useState } from 'react';
 
-const SECTIONS = [
-  { id: 'features', label: 'Features', icon: <Grid /> },
-  { id: 'keyboard', label: 'Shortcuts', icon: <Command /> },
-  { id: 'themes', label: 'Themes', icon: <PaletteIcon /> },
-  { id: 'privacy', label: 'Privacy', icon: <Lock /> },
-  { id: 'get', label: 'Get Anti', icon: <Terminal /> },
-];
+const LINKS = [['features', 'Features'], ['roadmap', 'Roadmap'], ['privacy', 'Privacy'], ['faq', 'FAQ']];
 
-// the grass rises to the right and covers the bottom of the window drawing, as in the reference design
-const scene: SceneConfig = {
-  seed: 11,
-  flowers: 1.2,
-  hill(W, H, el) {
-    const st = el.querySelector('.stage')?.getBoundingClientRect(), hr = el.getBoundingClientRect();
-    const vis = Math.max(60, hr.bottom - (st ? st.top : hr.top + H * 0.6)), k = Math.min(1, W / 1000);
-    const L = Math.max(24, vis * (0.1 + 0.1 * k)), R = Math.max(50, Math.min(H * 0.34, vis * (0.38 + 0.26 * k))), wv = wave(34 * k, 160, 1);
-    return (x) => L + (R - L) * sstep(0.08, 1, x / W) + wv(x);
-  },
-};
-
-/** The pill highlights the section in view. */
-function useSectionInView() {
-  const [cur, set] = useState(SECTIONS[0].id);
-  useEffect(() => {
-    const seen = new Map<string, number>();
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
-      let best = SECTIONS[0].id, br = 0;
-      SECTIONS.forEach(({ id }) => { const r = seen.get(id) ?? 0; if (r > br) { br = r; best = id; } });
-      set(best);
-    }, { threshold: [0, 0.25, 0.5, 0.75] });
-    SECTIONS.forEach(({ id }) => { const el = document.getElementById(id); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, []);
-  return cur;
+/** The sky colors from the site's tokens (they change with light and dark mode). */
+function useSkyColors() {
+  const read = () => {
+    const cs = getComputedStyle(document.documentElement), v = (k: string) => cs.getPropertyValue(k).trim();
+    return { top: v('--sky-1') || '#77b1da', bottom: v('--sky-2') || '#a8cce3', cloud: v('--cloud') || '#ffffff' };
+  };
+  const [c, set] = useState(read);
+  useThemeChange(() => set(read()));
+  return c;
 }
 
-export function Hero({ theme }: { theme: Theme }) {
-  const cur = useSectionInView();
+export function Hero() {
+  const rel = useRelease();
+  const sky = useSkyColors();
   return (
-    <Sky scene={scene} className="hero" id="top">
+    <section className="hero sky" id="top" style={{ overflow: 'clip' }}>
+      {/* Sticky cloud layer: one screen tall, pinned behind the MacBook scroll */}
+      <div className="absolute inset-0 -z-10">
+        <CloudShader className="sticky top-0 h-svh min-h-0" skyTopColor={sky.top} skyBottomColor={sky.bottom} cloudColor={sky.cloud} />
+      </div>
+
       <header className="nav">
         <a className="logo" href="#top" aria-label="Anti, back to top"><Logo />Anti</a>
         <nav className="pill" aria-label="Sections">
-          {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className={cur === s.id ? 'on' : undefined} aria-label={s.label} title={s.label}>{s.icon}</a>
-          ))}
+          {LINKS.map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
+          <a href="./docs/">Docs</a>
         </nav>
-        <a className="btn light" href="#get">Get Anti 0.1</a>
+        <a className="btn light" href="#get">{rel ? 'Download' : 'Get the beta'}</a>
       </header>
       <div className="hero-copy">
-        <span className="badge">Open source <i /> v0.1 for macOS</span>
-        <h1>The sidebar browser, minus the extras.</h1>
-        <p className="lede">Spaces, split view and a command bar in a small, open-source browser for Mac. No account, no AI, nothing to sign up for.</p>
-        <div className="cta">
-          <a className="btn dark" href="#get">Try Anti 0.1</a>
-          <a className="btn light" href="#features">See how it works</a>
-        </div>
+        <span className="badge">{SITE.version}{rel ? ` ${rel.version}` : ''} <i /> {SITE.minMac} and later</span>
+        <h1>A calm little browser for the Mac</h1>
+        <p className="lede">Tabs live in a sidebar, each part of your day gets its own space, and two pages fit side by side. Open source.</p>
+        {rel ? (
+          <div className="cta hero-dl">
+            <Download rel={rel} />
+            <a className="btn light" href="./docs/">Read the docs</a>
+          </div>
+        ) : (
+          <div className="cta">
+            <a className="btn dark" href="#get">Get the beta</a>
+            <a className="btn light" href="./docs/">Read the docs</a>
+          </div>
+        )}
       </div>
-      <div className="mock-wrap">
-        <AntiWindow theme={theme} animate label="The Anti window: a sidebar with favorites, pinned folders and today's tabs, and two pages side by side" />
+      <div className="hero-mac">
+        <MacbookScroll
+          src={shotUrl('main', 2000)}
+          alt="Anti with a dark sidebar: favorites, a Reading folder of Wikipedia tabs and a Today list, next to a Wikipedia article"
+          title={<span className="sr-only">Anti, open on a MacBook</span>}
+          logo={<img src={ICON_URL} alt="" className="h-4 w-4 rounded-[22%]" />}
+          badge={<img src={ICON_URL} alt="" className="h-10 w-10 -rotate-12 transform rounded-[22%]" />}
+          showGradient={false}
+        />
       </div>
-    </Sky>
-  );
-}
-
-export function Banner() {
-  return (
-    <Sky scene={{ seed: 23 }} className="banner">
-      <h2>Everything you organize. Nothing you didn't ask for.</h2>
-    </Sky>
+    </section>
   );
 }

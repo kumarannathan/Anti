@@ -1,0 +1,11 @@
+/* Tailwind v4 for the components that are written in utilities (components/ui). Preflight is left out on purpose:
+   the site's own base styles in styles.css stay in charge, and only the theme and utility layers are added. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* dark: follows the site, which goes dark with the system unless data-theme says otherwise */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) { &:where(:root:not([data-theme="light"]) *) { @slot; } }
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+}
