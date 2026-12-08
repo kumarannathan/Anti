@@ -75,7 +75,8 @@ const fmtDateTime = (ms: number | null) =>
   ms ? new Date(ms).toLocaleString('en', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
 
 const csvEscape = (v: unknown) => {
-  const s = String(v ?? '');
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;   // sign-ups are public input: a spreadsheet must not run them as formulas
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

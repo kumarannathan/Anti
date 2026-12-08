@@ -408,7 +408,7 @@ button.an-row[draggable="true"]{cursor:grab}
   .an-sw{font-size:10px}
 }
 @media (max-width:560px){
-  .an-seg button{padding:0 10px}
+  .an-seg button{padding:0 9px}
   .an-seg button svg{display:none}
   .an-seg.wrap button{font-size:13px}
   .an-seg.tiny button{height:36px}
